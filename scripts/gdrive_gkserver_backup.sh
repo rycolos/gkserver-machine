@@ -1,0 +1,51 @@
+#!/bin/bash
+
+#CONFIG
+user="ryan"
+
+mnt1="/mnt/backup_int1"
+mnt2="/mnt/syncthing"
+remote_name="gdrive"
+remote="$remote_name:backup_gkserver"
+trashdir="$remote_name:/rclone_trash/$(date +%m-%d-%Y)"
+
+logdir="/home/$user/logs"
+logdest="gdrive_gkserver_backup.log"
+
+config="/home/$user/.config/rclone/rclone.conf"
+
+#SETUP LOGS
+mkdir -p $logdir
+echo $(date) >> $logdir/$logdest
+echo "" >> $logdir/$logdest
+
+#SYNC
+    #docker-data
+rclone sync $mnt1/docker_data $remote/docker_data \
+--config=$config \
+--fast-list --progress --backup-dir $trashdir 2>&1 | tee -a $logdir/$logdest
+
+    #other-backups
+rclone sync $mnt1/other_backups $remote/other_backups \
+--config=$config \
+--fast-list --progress --backup-dir $trashdir 2>&1 | tee -a $logdir/$logdest
+
+    #archives
+rclone sync $mnt1/library_backup/archives $remote/archives \
+--config=$config \
+--fast-list --progress --backup-dir $trashdir 2>&1 | tee -a $logdir/$logdest
+
+    #music
+rclone sync $mnt1/library_backup/music $remote/music \
+--config=$config \
+--fast-list --progress --backup-dir $trashdir 2>&1 | tee -a $logdir/$logdest
+
+    #syncthing
+rclone sync $mnt2/ $remote/syncthing \
+--config=$config \
+--fast-list --progress --backup-dir $trashdir 2>&1 | tee -a $logdir/$logdest
+
+#FINALIZE LOGS
+echo "" >> $logdir/$logdest
+echo $(date) >> $logdir/$logdest
+echo "----------" >> $logdir/$logdest
