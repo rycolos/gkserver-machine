@@ -13,18 +13,7 @@ logdir="/home/$user/logs"
 logdest="gdrive_gkserver_backup.log"
 
 config="/home/$user/.config/rclone/rclone.conf"
-
-rclone_flags=(
-    --config="$config"
-    --fast-list
-    --progress
-    --transfers 8
-    --checkers 16
-    --drive-chunk-size 64M
-    --tpslimit 10
-    --tpslimit-burst 10
-    --backup-dir "$trashdir"
-)
+rclone_flags="--fast-list --progress --transfers 8 --checkers 16 --drive-chunk-size 64M --tpslimit 10 --tpslimit-burst 10"
 
 #SETUP LOGS
 mkdir -p $logdir
@@ -50,23 +39,23 @@ fi
 #SYNC
     #docker-data
 rclone sync "$mnt1/docker_data" "$remote/docker_data" \
-"${rclone_flags[@]}" 2>&1 | tee -a "$logdir/$logdest"
+--config="$config" $rclone_flags --backup-dir "$trashdir" 2>&1 | tee -a "$logdir/$logdest"
 
     #other-backups
 rclone sync "$mnt1/other_backups" "$remote/other_backups" \
-"${rclone_flags[@]}" 2>&1 | tee -a "$logdir/$logdest"
+--config="$config" $rclone_flags --backup-dir "$trashdir" 2>&1 | tee -a "$logdir/$logdest"
 
     #archives
 rclone sync "$mnt1/library_backup/archives" "$remote/archives" \
-"${rclone_flags[@]}" 2>&1 | tee -a "$logdir/$logdest"
+--config="$config" $rclone_flags --backup-dir "$trashdir" 2>&1 | tee -a "$logdir/$logdest"
 
     #music
 rclone sync "$mnt1/library_backup/music" "$remote/music" \
-"${rclone_flags[@]}" 2>&1 | tee -a "$logdir/$logdest"
+--config="$config" $rclone_flags --backup-dir "$trashdir" 2>&1 | tee -a "$logdir/$logdest"
 
     #syncthing
 rclone sync "$mnt2/" "$remote/syncthing" \
-"${rclone_flags[@]}" 2>&1 | tee -a "$logdir/$logdest"
+--config="$config" $rclone_flags --backup-dir "$trashdir" 2>&1 | tee -a "$logdir/$logdest"
 
 #FINALIZE LOGS
 echo "" >> $logdir/$logdest
