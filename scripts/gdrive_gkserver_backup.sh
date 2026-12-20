@@ -19,6 +19,22 @@ mkdir -p $logdir
 echo $(date) >> $logdir/$logdest
 echo "" >> $logdir/$logdest
 
+#verify mnt1 is mounted, exit if not
+if grep -qs " $mnt1 " /proc/mounts; then
+    echo "$mnt1 mounted" >> $logdir/$logdest
+else
+    echo "$mnt1 not mounted" >> $logdir/$logdest
+    exit 1
+fi
+
+#verify mnt2 is mounted, exit if not
+if grep -qs " $mnt2 " /proc/mounts; then
+    echo "$mnt2 mounted" >> $logdir/$logdest
+else
+    echo "$mnt2 not mounted" >> $logdir/$logdest
+    exit 1
+fi
+
 #SYNC
     #docker-data
 rclone sync $mnt1/docker_data $remote/docker_data \
